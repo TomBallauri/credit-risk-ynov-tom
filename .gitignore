@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.pstats
+*.lprof
+*.prof
+dist/
+build/
+docs/_build/
+docs/api/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+lightning_logs/
+scalene-profile.json
+.coverage

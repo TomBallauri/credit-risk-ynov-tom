@@ -1,0 +1,32 @@
+name: CI - Qualite et Tests
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  quality-and-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Recuperation du code
+        uses: actions/checkout@v4
+
+      - name: Installation de uv
+        uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true
+
+      - name: Installation de Python 3.12 et synchronisation des dependances
+        run: uv sync --all-groups
+
+      - name: Analyse statique Ruff
+        run: uv run ruff check src tests
+
+      - name: Verification des types Mypy
+        run: uv run mypy src
+
+      - name: Execution des tests unitaires avec couverture
+        run: uv run pytest -v --cov=credit_risk --cov-report=term-missing

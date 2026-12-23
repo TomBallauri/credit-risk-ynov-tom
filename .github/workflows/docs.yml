@@ -1,0 +1,52 @@
+name: CD - Documentation Sphinx sur GitHub Pages
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Recuperation du code
+        uses: actions/checkout@v4
+
+      - name: Installation de uv
+        uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true
+
+      - name: Synchronisation des dependances (groupe docs inclus)
+        run: uv sync --all-groups
+
+      - name: Generation automatique des stubs RST (sphinx-apidoc)
+        run: uv run sphinx-apidoc -f -o docs/api src/credit_risk
+
+      - name: Compilation HTML de la documentation Sphinx
+        run: uv run sphinx-build -b html docs docs/_build/html
+
+      - name: Desactivation de Jekyll (obligatoire pour conserver _static/ de Furo)
+        run: touch docs/_build/html/.nojekyll
+
+      - name: Upload de l'artefact GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs/_build/html
+
+      - name: Deploiement sur GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
